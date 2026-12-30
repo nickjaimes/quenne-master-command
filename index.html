@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUENNE APPS · Master Command Dashboard</title>
+  <style>
+    /* =====================================================================
+       Zero-Dependency Design System: Midnight-Blue (#070d1d) & Gold (#d4af37)
+       ===================================================================== */
+    :root {
+      --bg-midnight: #070d1d;
+      --bg-surface: #0b142c;
+      --bg-card: #0f1a36;
+      --bg-card-hover: #15244a;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold: #d4af37;
+      --gold-light: #f0d77b;
+      --gold-dark: #9e7f1b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.35);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --violet: #c084fc;
+      --violet-bg: rgba(192, 132, 252, 0.14);
+      --violet-border: rgba(192, 132, 252, 0.35);
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(251, 113, 133, 0.35);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+      --shadow-lg: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-midnight);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body:not(.lite-mode) {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.09), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(212, 175, 55, 0.06), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    /* Lite Mode disables animations, blurs, shadows, and transforms */
+    body.lite-mode,
+    body.lite-mode * {
+      transition: none !important;
+      animation: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+
+    ::selection {
+      background: rgba(212, 175, 55, 0.35);
+      color: var(--gold-light);
+    }
+
+    /* Focus visibility for keyboard / TV navigation */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-midnight); }
+    ::-webkit-scrollbar-thumb { background: #1e2f5b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+    @media (min-width: 1024px) { .container { padding: 0 32px; } }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 29, 0.92);
+      border-bottom: 1px solid var(--border-gold);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 14px 0;
+    }
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 1024px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--bg-midnight);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+    }
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand-title span { color: var(--gold); }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 10px; }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--bg-midnight);
+      font-weight: 700;
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-surface {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .btn-surface:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .btn-gold-outline {
+      background: var(--bg-card);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+    }
+    .btn-gold-outline:hover { background: rgba(212, 175, 55, 0.12); }
+    .btn-danger {
+      background: rgba(159, 18, 57, 0.25);
+      color: #fecdd3;
+      border-color: var(--rose-border);
+    }
+    .btn-danger:hover { background: rgba(225, 29, 72, 0.38); }
+    .btn-icon {
+      padding: 7px;
+      border-radius: 10px;
+      background: rgba(7, 13, 29, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-icon.pinned {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--text-muted);
+    }
+    .dot.gold { background: var(--gold); }
+    .dot.emerald { background: var(--emerald); }
+    .dot.amber { background: var(--amber); }
+    .dot.sky { background: var(--sky); }
+    .dot.violet { background: var(--violet); }
+
+    /* Main Layout */
+    .main {
+      flex: 1;
+      padding: 24px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Mission 001 Archive Banner */
+    .mission-banner {
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, rgba(15, 26, 54, 0.96), rgba(11, 20, 44, 0.92));
+      border: 1px solid var(--border-gold);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .mission-banner {
+        grid-template-columns: 1.4fr 2fr;
+        align-items: center;
+      }
+    }
+    .mission-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mission-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+    }
+    .mission-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: rgba(7, 13, 29, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .stat-card.gold-edge { border-color: var(--border-gold); }
+    .stat-card.emerald-edge { border-color: var(--emerald-border); }
+    .stat-card.amber-edge { border-color: var(--amber-border); }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+    .stat-value.gold { color: var(--gold-light); }
+    .stat-value.emerald { color: var(--emerald); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .controls-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .controls-top {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px 6px;
+      pointer-events: none;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-midnight);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+    .search-input {
+      padding-left: 38px;
+      padding-right: 36px;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .select-compact { width: auto; min-width: 170px; cursor: pointer; }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-midnight);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--border-gold); color: #fff; }
+    .pill.active {
+      background: var(--gold);
+      color: var(--bg-midnight);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .drag-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 720px) {
+      .apps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1180px) {
+      .apps-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* App Card */
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    body:not(.lite-mode) .app-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.7);
+    }
+    .app-card.pinned {
+      border-color: rgba(212, 175, 55, 0.6);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.05), var(--bg-card) 35%);
+    }
+    .app-card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+      border-color: var(--gold);
+    }
+    .app-card.drag-over {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 6px;
+    }
+    .drag-handle:hover { color: var(--gold); background: rgba(212, 175, 55, 0.1); }
+    .drag-handle:active { cursor: grabbing; }
+    .card-cat {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+    .card-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-public { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge-approved { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-border); }
+    .badge-review { background: rgba(212, 175, 55, 0.14); color: var(--gold-light); border-color: var(--border-gold); }
+    .badge-progress { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .badge-proto { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-border); }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .card-version {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--bg-midnight);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      background: rgba(7, 13, 29, 0.7);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .card-path {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(7, 13, 29, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .linked-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      max-width: 100%;
+    }
+    .linked-badge-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .linked-unlink-btn {
+      background: transparent;
+      border: none;
+      color: var(--rose);
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0 2px;
+      font-weight: 800;
+    }
+    .linked-unlink-btn:hover { color: #fff; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .card-actions-left,
+    .card-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-gold);
+      border-radius: var(--radius-xl);
+      color: var(--text-secondary);
+    }
+    .empty-state h3 { font-size: 1.05rem; color: #fff; margin-bottom: 6px; }
+    .empty-state p { font-size: 0.84rem; color: var(--text-muted); }
+    .data-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .data-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .data-bar h2 { font-size: 0.9rem; font-weight: 700; color: #fff; }
+    .data-bar p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 18px 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+    .modal.modal-lg { max-width: 1120px; height: 88vh; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+    .modal-title { font-size: 1rem; font-weight: 800; color: #fff; }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-surface);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 540px) {
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    /* Sandbox Preview */
+    .sandbox-toolbar {
+      padding: 10px 14px;
+      background: var(--bg-midnight);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sandbox-frame-wrap {
+      flex: 1;
+      background: #020617;
+      position: relative;
+      min-height: 360px;
+    }
+    .sandbox-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .sandbox-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: var(--bg-midnight);
+      gap: 10px;
+    }
+    .sandbox-placeholder.hidden { display: none; }
+
+    /* Gatekeeper Checklist */
+    .gk-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-midnight);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .gk-check:hover { border-color: var(--border-gold); }
+    .gk-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gk-check-title { font-size: 0.85rem; font-weight: 700; color: #fff; }
+    .gk-check-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Honest Audit Log Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(3, 7, 18, 0.72);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-controls {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .log-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+    .log-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .log-type {
+      font-weight: 800;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+    }
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+    .log-msg { color: var(--text-secondary); line-height: 1.4; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v18"></path>
+            <path d="M3 12h18"></path>
+            <path d="M16 16l4 4"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title-row">
+            <h1 class="brand-title">QUENNE <span>APPS</span></h1>
+            <span class="brand-badge" id="ui-command-badge">Master Command</span>
+          </div>
+          <p class="brand-sub" id="ui-subtitle">QUENNE Research Institute · Founder: Nick Santiago</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-surface" onclick="openAuditDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span id="ui-audit-btn">Audit Log</span>
+          <span id="audit-count-badge" class="badge badge-review" style="padding:1px 6px;">0</span>
+        </button>
+
+        <button type="button" class="btn btn-surface" onclick="toggleLiteMode()" id="btn-lite-mode">
+          <span class="dot" id="lite-dot"></span>
+          <span id="ui-lite-label">Lite Mode: Off</span>
+        </button>
+
+        <button type="button" class="btn btn-gold-outline" onclick="toggleLanguage()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="ui-lang-label">EN / JA</span>
+        </button>
+
+        <button type="button" class="btn btn-gold" onclick="openAppModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span id="ui-add-app">Add App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main">
+
+    <!-- Mission 001 Archive Stats Banner -->
+    <section class="mission-banner" aria-label="Mission 001 Archive Overview">
+      <div>
+        <div class="mission-kicker">
+          <span class="dot gold"></span>
+          <span id="ui-mission-kicker">Mission 001 Archive · Honest Baseline</span>
+        </div>
+        <h2 class="mission-title" id="ui-mission-title">Zero-Dependency Master Command Hub</h2>
+        <p class="mission-desc" id="ui-mission-desc">
+          Offline-capable local launcher with built-in Sandbox Preview, 3-Check Gatekeeper Release Lock, and persistent Audit Log.
+        </p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card gold-edge">
+          <div class="stat-label" id="stat-lbl-numbered">Numbered Apps</div>
+          <div class="stat-value gold">192</div>
+          <div class="stat-sub" id="stat-sub-numbered">Founder's Register · Dec 30</div>
+        </div>
+        <div class="stat-card emerald-edge">
+          <div class="stat-label" id="stat-lbl-baseline">Public Baseline</div>
+          <div class="stat-value emerald">177</div>
+          <div class="stat-sub" id="stat-sub-baseline">Verified Archive</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="stat-lbl-workspace">Workspace Apps</div>
+          <div class="stat-value" id="stat-workspace">0</div>
+          <div class="stat-sub" id="stat-sub-workspace">Active Registry</div>
+        </div>
+        <div class="stat-card amber-edge">
+          <div class="stat-label" id="stat-lbl-live">Public / Live</div>
+          <div class="stat-value amber" id="stat-live">0</div>
+          <div class="stat-sub" id="stat-sub-live">Gatekeeper Passed</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Live Search, Status Filter, Category Pills -->
+    <section class="controls-panel" aria-label="Search and Filters">
+      <div class="controls-top">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.3-4.3"></path>
+          </svg>
+          <input id="search-input" class="input search-input" type="text" oninput="renderApps()" placeholder="Search apps, descriptions, versions, or tags..." />
+          <span class="search-kbd">/</span>
+        </div>
+
+        <div class="filter-group">
+          <label for="status-filter" class="filter-label" id="ui-status-filter-label">Status:</label>
+          <select id="status-filter" class="select select-compact" onchange="renderApps()">
+            <option value="All">All</option>
+            <option value="Public/Live">Public/Live</option>
+            <option value="Approved">Approved</option>
+            <option value="Ready for Review">Ready for Review</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Conceptual / Prototype">Conceptual / Prototype</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pills-row">
+        <div class="pills" id="category-pills"></div>
+        <span class="drag-hint" id="ui-drag-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle>
+            <circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle>
+          </svg>
+          Drag handle to reorder
+        </span>
+      </div>
+    </section>
+
+    <!-- App Cards Grid -->
+    <section aria-label="App Registry">
+      <div class="apps-grid" id="apps-grid"></div>
+      <div class="empty-state hidden" id="empty-state">
+        <h3 id="ui-empty-title">No apps match your current filters.</h3>
+        <p id="ui-empty-sub">Try clearing your search or switching category/status filters.</p>
+        <button type="button" class="btn btn-gold-outline" style="margin-top:14px;" onclick="resetFilters()" id="ui-reset-filters-btn">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- Data Management Toolbar -->
+    <section class="data-bar">
+      <div>
+        <h2 id="ui-data-title">Workspace Data Management (localStorage)</h2>
+        <p id="ui-data-sub">Export/Import full workspace state (apps + Honest Audit Log) as JSON, or reset to the 9 core apps.</p>
+      </div>
+      <div class="data-actions">
+        <button type="button" class="btn btn-surface" onclick="exportWorkspace()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="ui-export-btn">Export JSON</span>
+        </button>
+        <label class="btn btn-surface" style="cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span id="ui-import-btn">Import JSON</span>
+          <input id="import-file" type="file" accept="application/json" onchange="importWorkspace(event)" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-danger" onclick="openResetModal()">
+          <span id="ui-reset-btn">Reset to Defaults</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p id="ui-footer-note">Zero external APIs · 100% pure HTML/CSS/JS · Offline-capable localStorage persistence.</p>
+      <p>QUENNE Research Institute · Gatekeeper: <strong style="color:var(--gold-light);">Nick Santiago</strong></p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: Add / Edit App
+       ===================================================================== -->
+  <div class="modal-backdrop" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="app-modal-title">Add New App</h3>
+        <button type="button" class="btn-icon" onclick="closeAppModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <form id="app-form" onsubmit="handleAppFormSubmit(event)" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="form-app-id" />
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="form-name" id="lbl-name">App Name *</label>
+              <input id="form-name" class="input" type="text" required placeholder="e.g., QUENNE Academy" />
+            </div>
+            <div class="field">
+              <label for="form-version" id="lbl-version">Version *</label>
+              <input id="form-version" class="input" type="text" required placeholder="e.g., v1.0.0" value="v1.0.0" />
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="form-category" id="lbl-category">Category *</label>
+              <select id="form-category" class="select" required>
+                <option value="Safety/Disaster">Safety/Disaster</option>
+                <option value="Education">Education</option>
+                <option value="Workflow/AI">Workflow/AI</option>
+                <option value="Media/Video">Media/Video</option>
+                <option value="Media/Audio">Media/Audio</option>
+                <option value="Portal">Portal</option>
+                <option value="Showcase">Showcase</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-status" id="lbl-status">Status *</label>
+              <select id="form-status" class="select" required>
+                <option value="Public/Live">Public/Live (Gatekeeper Lock)</option>
+                <option value="Approved">Approved</option>
+                <option value="Ready for Review">Ready for Review</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Conceptual / Prototype">Conceptual / Prototype</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="form-url" id="lbl-url">URL / Local File Path *</label>
+            <input id="form-url" class="input" type="text" required style="font-family:var(--font-mono);" placeholder="index.html, ./app/index.html, or https://..." />
+          </div>
+
+          <div class="field">
+            <label for="form-desc" id="lbl-desc">Description *</label>
+            <textarea id="form-desc" class="textarea" rows="3" required placeholder="Brief honest description of the app..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="form-tags" id="lbl-tags">Tags (comma-separated)</label>
+            <input id="form-tags" class="input" type="text" placeholder="e.g., Bilingual, Offline, Web Audio" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-surface" onclick="closeAppModal()" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="btn-save-modal">Save App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: Three-Check Gatekeeper Release Lock
+       ===================================================================== -->
+  <div class="modal-backdrop" id="gatekeeper-modal" role="dialog" aria-modal="true" aria-labelledby="gk-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="gk-title">3-Check Gatekeeper Release Lock</h3>
+          <p style="font-size:0.74rem;color:var(--gold-light);margin-top:2px;" id="gk-app-label">Target App</p>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeGatekeeperModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.83rem;color:var(--text-secondary);" id="gk-intro">
+          Setting an app to <strong style="color:var(--emerald);">Public/Live</strong> requires all three mandatory Gatekeeper verifications before release is unlocked.
+        </p>
+
+        <label class="gk-check">
+          <input type="checkbox" id="gk-check-1" onchange="updateGatekeeperButton()" />
+          <div>
+            <div class="gk-check-title" id="gk-c1-title">1. Zero-Cost &amp; Offline Checked</div>
+            <div class="gk-check-sub" id="gk-c1-sub">Confirmed no paid APIs, unexpected fees, or broken external dependencies.</div>
+          </div>
+        </label>
+
+        <label class="gk-check">
+          <input type="checkbox" id="gk-check-2" onchange="updateGatekeeperButton()" />
+          <div>
+            <div class="gk-check-title" id="gk-c2-title">2. Honest Labels Verified</div>
+            <div class="gk-check-sub" id="gk-c2-sub">Descriptions, versions, and status labels accurately reflect actual working state.</div>
+          </div>
+        </label>
+
+        <label class="gk-check">
+          <input type="checkbox" id="gk-check-3" onchange="updateGatekeeperButton()" />
+          <div>
+            <div class="gk-check-title" id="gk-c3-title">3. Personal Inspection Approved by Nick Santiago</div>
+            <div class="gk-check-sub" id="gk-c3-sub">Gatekeeper has personally inspected and approved this release for Public/Live status.</div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-surface" onclick="closeGatekeeperModal()">Cancel</button>
+        <button type="button" class="btn btn-gold" id="gk-confirm-btn" disabled style="opacity:0.45;cursor:not-allowed;" onclick="confirmGatekeeperRelease()">
+          Unlock &amp; Set Public/Live
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: Interactive App Launcher & Live Sandbox Preview
+       ===================================================================== -->
+  <div class="modal-backdrop" id="sandbox-modal" role="dialog" aria-modal="true" aria-labelledby="sandbox-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h3 class="modal-title" id="sandbox-title">Live Sandbox Preview</h3>
+          <p style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-muted);margin-top:2px;" id="sandbox-path"></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm btn-gold" onclick="openSandboxExternal()">
+            <span id="ui-open-tab-btn">Open New Tab</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button type="button" class="btn-icon" onclick="closeSandboxModal()" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sandbox-toolbar">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm btn-surface" onclick="loadUrlIntoSandbox()">Load Path / URL in iframe</button>
+          <label class="btn btn-sm btn-gold-outline" style="cursor:pointer;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Pick Local .html File
+            <input type="file" accept=".html,.htm,text/html" onchange="loadLocalHtmlFile(event)" class="hidden" />
+          </label>
+        </div>
+        <span style="font-size:0.72rem;color:var(--text-muted);" id="sandbox-status">Ready</span>
+      </div>
+
+      <div class="sandbox-frame-wrap">
+        <iframe id="sandbox-iframe" class="sandbox-iframe" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" title="Sandboxed App Preview"></iframe>
+        <div class="sandbox-placeholder" id="sandbox-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <h4 style="font-size:1rem;color:#fff;">Interactive Launcher &amp; Sandbox</h4>
+          <p style="max-width:440px;font-size:0.82rem;color:var(--text-secondary);">
+            Load the app's configured path/URL directly into this iframe, pick a local <code>.html</code> file from your computer to test offline, or launch it in a new tab.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;">
+            <button type="button" class="btn btn-gold" onclick="loadUrlIntoSandbox()">Load Configured Path</button>
+            <label class="btn btn-surface" style="cursor:pointer;">
+              Pick Local .html File
+              <input type="file" accept=".html,.htm,text/html" onchange="loadLocalHtmlFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: Generic Confirm / Info Modal (replaces alert/confirm)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="info-modal-title">Notice</h3>
+        <button type="button" class="btn-icon" onclick="closeInfoModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="info-modal-body" style="font-size:0.86rem;color:var(--text-secondary);line-height:1.55;"></p>
+      </div>
+      <div class="modal-footer" id="info-modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DRAWER: Persistent Honest Audit Log
+       ===================================================================== -->
+  <div class="drawer-backdrop" id="audit-drawer" onclick="if(event.target===this) closeAuditDrawer()">
+    <aside class="drawer" aria-label="Honest Audit Log">
+      <div class="drawer-header">
+        <div>
+          <h3 style="font-size:1rem;font-weight:800;color:#fff;" id="ui-audit-title">Honest Audit Log</h3>
+          <p style="font-size:0.72rem;color:var(--text-muted);" id="ui-audit-sub">Persistent timestamped record in localStorage</p>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeAuditDrawer()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="drawer-controls">
+        <select id="audit-filter" class="select select-compact" style="min-width:150px;" onchange="renderAuditLog()">
+          <option value="All">All Events</option>
+          <option value="LAUNCH">Launches</option>
+          <option value="ADD">Added</option>
+          <option value="EDIT">Edited</option>
+          <option value="DELETE">Deleted</option>
+          <option value="GATEKEEPER">Gatekeeper</option>
+          <option value="IMPORT">Import</option>
+          <option value="EXPORT">Export</option>
+          <option value="REORDER">Reorder</option>
+          <option value="SYSTEM">System</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-danger" onclick="confirmClearAuditLog()" id="ui-clear-log-btn">Clear Log</button>
+      </div>
+      <div class="drawer-list" id="audit-list"></div>
+    </aside>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================================
+    // Storage Keys & Constants
+    // =====================================================================
+    const STORAGE_APPS_KEY = 'quenne_master_apps_v2';
+    const STORAGE_AUDIT_KEY = 'quenne_master_audit_v2';
+    const STORAGE_PREFS_KEY = 'quenne_master_prefs_v2';
+
+    const CATEGORIES = [
+      'All',
+      'Safety/Disaster',
+      'Education',
+      'Workflow/AI',
+      'Media/Video',
+      'Media/Audio',
+      'Portal',
+      'Showcase'
+    ];
+
+    const STATUSES = [
+      'Public/Live',
+      'Approved',
+      'Ready for Review',
+      'In Progress',
+      'Conceptual / Prototype'
+    ];
+
+    // Pre-populated 9 Core Apps
+    const DEFAULT_APPS = [
+      {
+        id: 'safeway-guardian',
+        name: 'SAFEWAY GUARDIAN',
+        category: 'Safety/Disaster',
+        status: 'Public/Live',
+        version: 'v2.4.0',
+        url: './safeway-guardian/index.html',
+        description: 'Offline-capable disaster-preparedness web app for Japan & the Philippines with weather, earthquake & tsunami alerts, 110/119 SOS contacts, GPS evacuation routing, and go-bag checklists.',
+        tags: ['Offline', 'Japan & PH', 'SOS 110/119', 'Public'],
+        pinned: true
+      },
+      {
+        id: 'quenne-academy',
+        name: 'QUENNE Academy',
+        category: 'Education',
+        status: 'Ready for Review',
+        version: 'v1.8.0',
+        url: 'index.html',
+        description: 'Zero-cost bilingual EN/JA learning platform with Lite Mode, Sandbox Lab, Student Passport, Clara Shield, E-Library, Virtual Museum, Showcase Vault, Honest Audit Log, and Graduation Hall.',
+        tags: ['Bilingual', 'Lite Mode', 'Education', 'Zero-Cost'],
+        pinned: true
+      },
+      {
+        id: 'quenne-crew-deck',
+        name: 'QUENNE Crew Deck',
+        category: 'Workflow/AI',
+        status: 'Approved',
+        version: 'v1.5.0',
+        url: 'crew-deck.html',
+        description: '5-station, 6-stage automated multimodal workflow control deck (MUSE, ChatGPT, Gemini, DeepSeek, and Gatekeeper Nick Santiago) with GitHub + Google Drive split-storage layout.',
+        tags: ['Workflow', 'Multimodal', 'Gatekeeper', 'Split-Storage'],
+        pinned: false
+      },
+      {
+        id: 'cinestory-studio',
+        name: 'CineStory Studio',
+        category: 'Media/Video',
+        status: 'In Progress',
+        version: 'v0.9.2',
+        url: './cinestory-studio/index.html',
+        description: 'Browser-based video story maker for GitHub Pages with multi-clip/photo auto-editing, Smart Fit blurred backgrounds, beat-synced audio, text overlays, JSON save, and MP4/MP3/WebM export.',
+        tags: ['Video Maker', 'Beat Sync', 'GitHub Pages', 'JSON Save'],
+        pinned: false
+      },
+      {
+        id: 'livestage-studio',
+        name: 'LiveStage Studio',
+        category: 'Media/Video',
+        status: 'Ready for Review',
+        version: 'v1.3.0',
+        url: './livestage-studio/index.html',
+        description: 'Event show-control console with dual-screen sync, Web Audio mixing & ducking, video/overlay cues, timing safeguards, and keyboard shortcuts.',
+        tags: ['Show Control', 'Dual-Screen', 'Live Events'],
+        pinned: false
+      },
+      {
+        id: 'audiopolish-pro',
+        name: 'AudioPolish Pro',
+        category: 'Media/Audio',
+        status: 'Ready for Review',
+        version: 'v2.0.0',
+        url: './audiopolish-pro/index.html',
+        description: 'Web Audio mastering studio: 10-band EQ, Compressor, Stereo Widener, Exciter, Reverb, LUFS/peak meters, limiter, Auto-Enhance, vocal removal, 8D spatial audio, and WAV export.',
+        tags: ['Web Audio API', 'Mastering', 'WAV Export', '8D Audio'],
+        pinned: false
+      },
+      {
+        id: 'sg-ai-band',
+        name: 'SG AI BAND',
+        category: 'Media/Audio',
+        status: 'Conceptual / Prototype',
+        version: 'v0.3.0',
+        url: './sg-ai-band/index.html',
+        description: 'Story-to-song generator prototype with story prompts, music library, lyrics view, and multi-genre presets (Pop, Rock, Acoustic, Classical, Gospel, EDM, Jazz, Country, R&B, Folk).',
+        tags: ['Story-to-Song', 'Prototype', 'Multi-Genre'],
+        pinned: false
+      },
+      {
+        id: 'jp-channel-portal',
+        name: 'JP Channel Portal',
+        category: 'Portal',
+        status: 'Public/Live',
+        version: 'v1.6.0',
+        url: './jp-channel/index.html',
+        description: 'Bilingual EN/JA site and digital showcase portal with splash intro videos, program highlights, and photo galleries.',
+        tags: ['Bilingual', 'EN/JA', 'Portal', 'Showcase'],
+        pinned: false
+      },
+      {
+        id: 'nick-santiago-fashion',
+        name: 'Nick Santiago Digital Fashion',
+        category: 'Showcase',
+        status: 'Public/Live',
+        version: 'v1.2.0',
+        url: './digital-fashion/index.html',
+        description: 'AI virtual runway lab showcasing digital fashion collections, concept lookbooks, and interactive editorial presentations.',
+        tags: ['AI Runway', 'Showcase', 'Editorial', 'Design'],
+        pinned: false
+      }
+    ];
+
+    // Bilingual Dictionary
+    const I18N = {
+      en: {
+        commandBadge: 'Master Command',
+        subtitle: 'QUENNE Research Institute · Founder: Nick Santiago',
+        auditBtn: 'Audit Log',
+        liteOn: 'Lite Mode: On',
+        liteOff: 'Lite Mode: Off',
+        addApp: 'Add App',
+        missionKicker: 'Mission 001 Archive · Honest Baseline',
+        missionTitle: 'Zero-Dependency Master Command Hub',
+        missionDesc: 'Offline-capable local launcher with built-in Sandbox Preview, 3-Check Gatekeeper Release Lock, and persistent Audit Log.',
+        statNumbered: 'Numbered Apps',
+        statSubNumbered: 'Founder\'s Register · Dec 30',
+        statBaseline: 'Public Baseline',
+        statSubBaseline: 'Verified Archive',
+        statWorkspace: 'Workspace Apps',
+        statSubWorkspace: 'Active Registry',
+        statLive: 'Public / Live',
+        statSubLive: 'Gatekeeper Passed',
+        searchPlaceholder: 'Search apps, descriptions, versions, or tags...',
+        statusLabel: 'Status:',
+        dragHint: 'Drag handle to reorder',
+        launch: 'Launch',
+        preview: 'Preview',
+        linkFile: 'Link Local File',
+        replaceFile: 'Replace File',
+        linkedLabel: 'Linked',
+        unlinkFile: 'Unlink',
+        edit: 'Edit',
+        delete: 'Delete',
+        pin: 'Pin to top',
+        pinned: 'Pinned',
+        dataTitle: 'Workspace Data Management (localStorage)',
+        dataSub: 'Export/Import full workspace state (apps + Honest Audit Log) as JSON, or reset to the 9 core apps.',
+        exportBtn: 'Export JSON',
+        importBtn: 'Import JSON',
+        resetBtn: 'Reset to Defaults',
+        footerNote: 'Zero external APIs · 100% pure HTML/CSS/JS · Offline-capable localStorage persistence.',
+        emptyTitle: 'No apps match your current filters.',
+        emptySub: 'Try clearing your search or switching category/status filters.',
+        resetFilters: 'Reset Filters',
+        modalAdd: 'Add New App',
+        modalEdit: 'Edit App',
+        auditTitle: 'Honest Audit Log',
+        auditSub: 'Persistent timestamped record in localStorage',
+        clearLog: 'Clear Log',
+        categories: {
+          'All': 'All',
+          'Safety/Disaster': 'Safety/Disaster',
+          'Education': 'Education',
+          'Workflow/AI': 'Workflow/AI',
+          'Media/Video': 'Media/Video',
+          'Media/Audio': 'Media/Audio',
+          'Portal': 'Portal',
+          'Showcase': 'Showcase'
+        },
+        statuses: {
+          'All': 'All',
+          'Public/Live': 'Public/Live',
+          'Approved': 'Approved',
+          'Ready for Review': 'Ready for Review',
+          'In Progress': 'In Progress',
+          'Conceptual / Prototype': 'Conceptual / Prototype'
+        }
+      },
+      ja: {
+        commandBadge: 'マスターコマンド',
+        subtitle: 'QUENNE研究所 · 創設者: Nick Santiago',
+        auditBtn: '監査ログ',
+        liteOn: 'ライトモード: ON',
+        liteOff: 'ライトモード: OFF',
+        addApp: 'アプリ追加',
+        missionKicker: 'Mission 001 アーカイブ · 正直ベースライン',
+        missionTitle: 'ゼロ依存・マスターコマンドハブ',
+        missionDesc: '内蔵サンドボックス、3項目ゲートキーパー承認ロック、永続監査ログを備えたオフライン対応ランチャー。',
+        statNumbered: 'ナンバリング済',
+        statSubNumbered: 'Founder レジスター · 12/30',
+        statBaseline: '公開ベースライン',
+        statSubBaseline: '確認済アーカイブ',
+        statWorkspace: '登録アプリ数',
+        statSubWorkspace: '現在のワークスペース',
+        statLive: '公開 / ライブ',
+        statSubLive: 'ゲートキーパー承認済',
+        searchPlaceholder: 'アプリ名、説明、バージョン、タグで検索...',
+        statusLabel: 'ステータス:',
+        dragHint: 'ハンドルをドラッグして並び替え',
+        launch: '起動',
+        preview: 'プレビュー',
+        linkFile: 'ローカルファイルをリンク',
+        replaceFile: 'ファイル変更',
+        linkedLabel: 'リンク済',
+        unlinkFile: '解除',
+        edit: '編集',
+        delete: '削除',
+        pin: '上部に固定',
+        pinned: '固定中',
+        dataTitle: 'ワークスペース・データ管理 (localStorage)',
+        dataSub: 'アプリ一覧と監査ログをJSONで書き出し/読み込み、または初期の9アプリにリセットできます。',
+        exportBtn: 'JSON書き出し',
+        importBtn: 'JSON読み込み',
+        resetBtn: '初期状態に戻す',
+        footerNote: '外部APIゼロ · 純粋なHTML/CSS/JS · オフライン対応 localStorage 永続化。',
+        emptyTitle: '条件に一致するアプリがありません。',
+        emptySub: '検索語をクリアするか、カテゴリ/ステータスを変更してください。',
+        resetFilters: 'フィルターをリセット',
+        modalAdd: '新しいアプリを追加',
+        modalEdit: 'アプリを編集',
+        auditTitle: '正直監査ログ (Honest Audit Log)',
+        auditSub: 'localStorage に保存されたタイムスタンプ付き履歴',
+        clearLog: 'ログ消去',
+        categories: {
+          'All': 'すべて',
+          'Safety/Disaster': '防災・安全',
+          'Education': '教育',
+          'Workflow/AI': 'ワークフロー/AI',
+          'Media/Video': '映像・メディア',
+          'Media/Audio': '音響・メディア',
+          'Portal': 'ポータル',
+          'Showcase': 'ショーケース'
+        },
+        statuses: {
+          'All': 'すべて',
+          'Public/Live': '公開 / ライブ',
+          'Approved': '承認済',
+          'Ready for Review': 'レビュー待ち',
+          'In Progress': '制作中',
+          'Conceptual / Prototype': '構想 / 試作'
+        }
+      }
+    };
+
+    // =====================================================================
+    // State
+    // =====================================================================
+    let apps = [];
+    let auditLog = [];
+    let prefs = { lang: 'en', liteMode: false };
+    let selectedCategory = 'All';
+    let pendingGatekeeperAction = null;
+    let activeSandboxApp = null;
+    let draggedAppId = null;
+    let toastTimer = null;
+
+    // In-memory store for linked local HTML files: { [appId]: { name, content, blobUrl } }
+    const linkedFiles = {};
+    const LINKED_FILES_LS_KEY = 'quenne_master_linked_files_v1';
+    const IDB_NAME = 'quenne_master_files_db';
+    const IDB_STORE = 'linked_files';
+    let idbInstance = null;
+
+    function openFilesDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'appId' });
+            }
+          };
+          req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function persistLinkedFile(appId, name, content) {
+      // Save to IndexedDB first for larger HTML files
+      const db = idbInstance || await openFilesDB();
+      if (db) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ appId, name, content, updatedAt: Date.now() });
+          return;
+        } catch (e) {}
+      }
+      // Fallback to localStorage if small enough (< ~1.5MB)
+      if (content.length < 1500000) {
+        try {
+          const raw = localStorage.getItem(LINKED_FILES_LS_KEY);
+          const map = raw ? JSON.parse(raw) : {};
+          map[appId] = { name, content };
+          localStorage.setItem(LINKED_FILES_LS_KEY, JSON.stringify(map));
+        } catch (e) {
+          showToast('Saved in session memory (storage quota exceeded).');
+        }
+      }
+    }
+
+    async function removePersistedLinkedFile(appId) {
+      const db = idbInstance || await openFilesDB();
+      if (db) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(appId);
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem(LINKED_FILES_LS_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          delete map[appId];
+          localStorage.setItem(LINKED_FILES_LS_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
+    async function restoreLinkedFiles() {
+      const db = await openFilesDB();
+      if (db) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach(rec => {
+              const blob = new Blob([rec.content], { type: 'text/html' });
+              linkedFiles[rec.appId] = {
+                name: rec.name,
+                content: rec.content,
+                blobUrl: URL.createObjectURL(blob)
+              };
+            });
+            renderApps();
+          };
+          return;
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem(LINKED_FILES_LS_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          Object.keys(map).forEach(appId => {
+            const { name, content } = map[appId];
+            const blob = new Blob([content], { type: 'text/html' });
+            linkedFiles[appId] = { name, content, blobUrl: URL.createObjectURL(blob) };
+          });
+          renderApps();
+        }
+      } catch (e) {}
+    }
+
+    function triggerLinkLocalFile(appId) {
+      const input = document.getElementById('card-file-input-' + appId);
+      if (input) input.click();
+    }
+
+    function handleCardFileSelected(event, appId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const app = apps.find(a => a.id === appId);
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const content = e.target.result;
+        // Revoke previous Blob URL if present
+        if (linkedFiles[appId] && linkedFiles[appId].blobUrl) {
+          try { URL.revokeObjectURL(linkedFiles[appId].blobUrl); } catch (err) {}
+        }
+        const blob = new Blob([content], { type: 'text/html' });
+        const blobUrl = URL.createObjectURL(blob);
+        linkedFiles[appId] = { name: file.name, content, blobUrl };
+        await persistLinkedFile(appId, file.name, content);
+        renderApps();
+        const appName = app ? app.name : appId;
+        addAuditEntry('EDIT', `Linked local file "${file.name}" to "${appName}".`);
+        showToast(`${I18N[prefs.lang].linkedLabel}: ${file.name}`);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    async function unlinkLocalFile(appId) {
+      const app = apps.find(a => a.id === appId);
+      const prevName = linkedFiles[appId] ? linkedFiles[appId].name : '';
+      if (linkedFiles[appId] && linkedFiles[appId].blobUrl) {
+        try { URL.revokeObjectURL(linkedFiles[appId].blobUrl); } catch (err) {}
+      }
+      delete linkedFiles[appId];
+      await removePersistedLinkedFile(appId);
+      renderApps();
+      if (app) {
+        addAuditEntry('EDIT', `Unlinked local file "${prevName}" from "${app.name}".`);
+      }
+      showToast(`Unlinked "${prevName}".`);
+    }
+
+    function launchAppSmart(appId) {
+      const app = apps.find(a => a.id === appId);
+      if (!app) return;
+      const linked = linkedFiles[appId];
+      if (linked && linked.blobUrl) {
+        window.open(linked.blobUrl, '_blank', 'noopener,noreferrer');
+        addAuditEntry('LAUNCH', `Launched linked local file "${linked.name}" for "${app.name}" in new tab.`);
+        showToast(`Launched "${linked.name}".`);
+        return;
+      }
+      if (/^https?:\/\//i.test(app.url)) {
+        window.open(app.url, '_blank', 'noopener,noreferrer');
+        addAuditEntry('LAUNCH', `Launched external URL for "${app.name}" (${app.url}).`);
+        return;
+      }
+      // Placeholder local path with no linked file yet
+      showToast(`No local file linked for "${app.name}". Click "${I18N[prefs.lang].linkFile}" to pick its .html file.`);
+      triggerLinkLocalFile(appId);
+    }
+
+    // =====================================================================
+    // State Persistence (localStorage)
+    // =====================================================================
+    function loadState() {
+      try {
+        const rawPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
+        if (rawPrefs) {
+          prefs = { ...prefs, ...JSON.parse(rawPrefs) };
+        }
+      } catch (e) {}
+
+      try {
+        const rawApps = localStorage.getItem(STORAGE_APPS_KEY);
+        if (rawApps) {
+          const parsed = JSON.parse(rawApps);
+          if (Array.isArray(parsed)) apps = parsed;
+        }
+      } catch (e) {}
+
+      if (!apps.length) {
+        apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+        saveApps();
+      }
+
+      try {
+        const rawAudit = localStorage.getItem(STORAGE_AUDIT_KEY);
+        if (rawAudit) {
+          const parsed = JSON.parse(rawAudit);
+          if (Array.isArray(parsed)) auditLog = parsed;
+        }
+      } catch (e) {}
+
+      if (!auditLog.length) {
+        addAuditEntry('SYSTEM', 'Initialized QUENNE APPS Master Command Dashboard with 9 core apps.');
+      }
+    }
+
+    function saveApps() {
+      try { localStorage.setItem(STORAGE_APPS_KEY, JSON.stringify(apps)); }
+      catch (e) { showToast('Warning: Could not save apps to localStorage.'); }
+    }
+
+    function saveAudit() {
+      try { localStorage.setItem(STORAGE_AUDIT_KEY, JSON.stringify(auditLog)); }
+      catch (e) {}
+      updateAuditBadge();
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs)); }
+      catch (e) {}
+    }
+
+    // =====================================================================
+    // Honest Audit Log
+    // =====================================================================
+    function addAuditEntry(type, message) {
+      auditLog.unshift({
+        id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        message,
+        timestamp: new Date().toISOString()
+      });
+      if (auditLog.length > 250) auditLog = auditLog.slice(0, 250);
+      saveAudit();
+      if (document.getElementById('audit-drawer').classList.contains('open')) {
+        renderAuditLog();
+      }
+    }
+
+    function updateAuditBadge() {
+      const el = document.getElementById('audit-count-badge');
+      if (el) el.textContent = auditLog.length;
+    }
+
+    function openAuditDrawer() {
+      renderAuditLog();
+      document.getElementById('audit-drawer').classList.add('open');
+    }
+
+    function closeAuditDrawer() {
+      document.getElementById('audit-drawer').classList.remove('open');
+    }
+
+    function renderAuditLog() {
+      const filter = document.getElementById('audit-filter').value;
+      const list = document.getElementById('audit-list');
+      const items = auditLog.filter(entry => filter === 'All' || entry.type === filter);
+
+      if (!items.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:24px 0;">No log entries for this filter.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(entry => {
+        const dt = new Date(entry.timestamp);
+        const timeStr = isNaN(dt) ? entry.timestamp : dt.toLocaleString();
+        return `
+          <div class="log-item">
+            <div class="log-item-top">
+              <span class="log-type">${escapeHtml(entry.type)}</span>
+              <span class="log-time">${escapeHtml(timeStr)}</span>
+            </div>
+            <div class="log-msg">${escapeHtml(entry.message)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function confirmClearAuditLog() {
+      openInfoModal(
+        'Clear Honest Audit Log?',
+        'This permanently deletes all recorded events from localStorage. Consider exporting a JSON backup first.',
+        [
+          { label: 'Cancel', cls: 'btn-surface', onClick: closeInfoModal },
+          {
+            label: 'Clear Log',
+            cls: 'btn-danger',
+            onClick: () => {
+              auditLog = [];
+              addAuditEntry('SYSTEM', 'Audit log cleared by user.');
+              closeInfoModal();
+              renderAuditLog();
+              showToast('Audit log cleared.');
+            }
+          }
+        ]
+      );
+    }
+
+    // =====================================================================
+    // Localization & Lite Mode
+    // =====================================================================
+    function applyLanguage() {
+      const t = I18N[prefs.lang];
+      document.getElementById('ui-command-badge').textContent = t.commandBadge;
+      document.getElementById('ui-subtitle').textContent = t.subtitle;
+      document.getElementById('ui-audit-btn').textContent = t.auditBtn;
+      document.getElementById('ui-lite-label').textContent = prefs.liteMode ? t.liteOn : t.liteOff;
+      document.getElementById('ui-add-app').textContent = t.addApp;
+      document.getElementById('ui-mission-kicker').textContent = t.missionKicker;
+      document.getElementById('ui-mission-title').textContent = t.missionTitle;
+      document.getElementById('ui-mission-desc').textContent = t.missionDesc;
+      document.getElementById('stat-lbl-numbered').textContent = t.statNumbered;
+      document.getElementById('stat-sub-numbered').textContent = t.statSubNumbered;
+      document.getElementById('stat-lbl-baseline').textContent = t.statBaseline;
+      document.getElementById('stat-sub-baseline').textContent = t.statSubBaseline;
+      document.getElementById('stat-lbl-workspace').textContent = t.statWorkspace;
+      document.getElementById('stat-sub-workspace').textContent = t.statSubWorkspace;
+      document.getElementById('stat-lbl-live').textContent = t.statLive;
+      document.getElementById('stat-sub-live').textContent = t.statSubLive;
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+      document.getElementById('ui-status-filter-label').textContent = t.statusLabel;
+      document.getElementById('ui-drag-hint').lastChild.textContent = ' ' + t.dragHint;
+      document.getElementById('ui-data-title').textContent = t.dataTitle;
+      document.getElementById('ui-data-sub').textContent = t.dataSub;
+      document.getElementById('ui-export-btn').textContent = t.exportBtn;
+      document.getElementById('ui-import-btn').textContent = t.importBtn;
+      document.getElementById('ui-reset-btn').textContent = t.resetBtn;
+      document.getElementById('ui-footer-note').textContent = t.footerNote;
+      document.getElementById('ui-empty-title').textContent = t.emptyTitle;
+      document.getElementById('ui-empty-sub').textContent = t.emptySub;
+      document.getElementById('ui-reset-filters-btn').textContent = t.resetFilters;
+      document.getElementById('ui-audit-title').textContent = t.auditTitle;
+      document.getElementById('ui-audit-sub').textContent = t.auditSub;
+      document.getElementById('ui-clear-log-btn').textContent = t.clearLog;
+      document.getElementById('ui-lang-label').textContent = prefs.lang === 'en' ? 'EN / JA' : 'JA / EN';
+
+      const statusSel = document.getElementById('status-filter');
+      Array.from(statusSel.options).forEach(opt => {
+        opt.textContent = t.statuses[opt.value] || opt.value;
+      });
+
+      renderCategoryPills();
+      renderApps();
+    }
+
+    function toggleLanguage() {
+      prefs.lang = prefs.lang === 'en' ? 'ja' : 'en';
+      savePrefs();
+      applyLanguage();
+      addAuditEntry('SYSTEM', `Language switched to ${prefs.lang.toUpperCase()}.`);
+    }
+
+    function applyLiteMode() {
+      document.body.classList.toggle('lite-mode', prefs.liteMode);
+      const dot = document.getElementById('lite-dot');
+      dot.classList.toggle('gold', prefs.liteMode);
+      document.getElementById('ui-lite-label').textContent = prefs.liteMode ? I18N[prefs.lang].liteOn : I18N[prefs.lang].liteOff;
+    }
+
+    function toggleLiteMode() {
+      prefs.liteMode = !prefs.liteMode;
+      savePrefs();
+      applyLiteMode();
+      showToast(prefs.liteMode ? 'Lite Mode enabled.' : 'Lite Mode disabled.');
+      addAuditEntry('SYSTEM', `Lite Mode ${prefs.liteMode ? 'enabled' : 'disabled'}.`);
+    }
+
+    // =====================================================================
+    // Filters & Rendering
+    // =====================================================================
+    function renderCategoryPills() {
+      const t = I18N[prefs.lang];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat ? 'active' : '';
+        return `<button type="button" class="pill ${active}" onclick="selectCategory('${escapeAttr(cat)}')">${escapeHtml(t.categories[cat] || cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderApps();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('status-filter').value = 'All';
+      selectedCategory = 'All';
+      renderCategoryPills();
+      renderApps();
+    }
+
+    function getStatusBadgeHtml(status) {
+      const label = I18N[prefs.lang].statuses[status] || status;
+      let cls = 'badge-review';
+      let dot = 'gold';
+      if (status === 'Public/Live') { cls = 'badge-public'; dot = 'emerald'; }
+      else if (status === 'Approved') { cls = 'badge-approved'; dot = 'sky'; }
+      else if (status === 'In Progress') { cls = 'badge-progress'; dot = 'amber'; }
+      else if (status === 'Conceptual / Prototype') { cls = 'badge-proto'; dot = 'violet'; }
+      return `<span class="badge ${cls}"><span class="dot ${dot}" style="width:6px;height:6px;"></span>${escapeHtml(label)}</span>`;
+    }
+
+    function renderStats() {
+      document.getElementById('stat-workspace').textContent = apps.length;
+      document.getElementById('stat-live').textContent = apps.filter(a => a.status === 'Public/Live').length;
+      updateAuditBadge();
+    }
+
+    function renderApps() {
+      renderStats();
+      const t = I18N[prefs.lang];
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('status-filter').value;
+
+      // Sort pinned items first while keeping manual order within groups
+      const pinned = apps.filter(a => a.pinned);
+      const unpinned = apps.filter(a => !a.pinned);
+      const ordered = [...pinned, ...unpinned];
+
+      const filtered = ordered.filter(app => {
+        const matchCat = selectedCategory === 'All' || app.category === selectedCategory;
+        const matchStatus = statusFilter === 'All' || app.status === statusFilter;
+        const hay = `${app.name} ${app.description} ${app.category} ${app.version || ''} ${(app.tags || []).join(' ')} ${app.url}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchStatus && matchQ;
+      });
+
+      const grid = document.getElementById('apps-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(app => {
+        const tagsHtml = (app.tags || []).slice(0, 4).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+        const linked = linkedFiles[app.id];
+        const linkedBadgeHtml = linked
+          ? `<div class="linked-badge" title="${escapeAttr(linked.name)}">
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+               </svg>
+               <span class="linked-badge-name">${escapeHtml(t.linkedLabel)}: ${escapeHtml(linked.name)}</span>
+               <button type="button" class="linked-unlink-btn" onclick="unlinkLocalFile('${escapeAttr(app.id)}')" title="${escapeAttr(t.unlinkFile)}" aria-label="${escapeAttr(t.unlinkFile)}">&times;</button>
+             </div>`
+          : '';
+        return `
+          <article class="app-card ${app.pinned ? 'pinned' : ''}" draggable="true" data-id="${escapeAttr(app.id)}"
+            ondragstart="onDragStart(event)" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)" ondragend="onDragEnd(event)">
+            <input type="file" id="card-file-input-${escapeAttr(app.id)}" accept=".html,.htm,text/html" class="hidden" onchange="handleCardFileSelected(event, '${escapeAttr(app.id)}')" />
+            <div>
+              <div class="card-top">
+                <div class="card-meta-left">
+                  <span class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle>
+                      <circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle>
+                    </svg>
+                  </span>
+                  <span class="card-cat">${escapeHtml(t.categories[app.category] || app.category)}</span>
+                </div>
+                <div class="card-top-right">
+                  ${getStatusBadgeHtml(app.status)}
+                  <button type="button" class="btn-icon ${app.pinned ? 'pinned' : ''}" onclick="togglePin('${escapeAttr(app.id)}')" title="${app.pinned ? t.pinned : t.pin}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="${app.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                      <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-title-row">
+                <h2 class="card-title">${escapeHtml(app.name)}</h2>
+                <span class="card-version">${escapeHtml(app.version || 'v1.0.0')}</span>
+              </div>
+
+              <p class="card-desc">${escapeHtml(app.description)}</p>
+              <div class="card-tags">${tagsHtml}</div>
+              ${linkedBadgeHtml}
+              <div class="card-path" title="${escapeAttr(app.url)}">${escapeHtml(app.url)}</div>
+            </div>
+
+            <div class="card-actions">
+              <div class="card-actions-left" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-gold" onclick="launchAppSmart('${escapeAttr(app.id)}')">
+                  <span>${escapeHtml(t.launch)}</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-sm btn-surface" onclick="openSandboxModal('${escapeAttr(app.id)}')">
+                  <span>${escapeHtml(t.preview)}</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-gold-outline" onclick="triggerLinkLocalFile('${escapeAttr(app.id)}')">
+                  <span>${escapeHtml(linked ? t.replaceFile : t.linkFile)}</span>
+                </button>
+              </div>
+              <div class="card-actions-right">
+                <button type="button" class="btn btn-sm btn-surface" onclick="openAppModal('${escapeAttr(app.id)}')">${escapeHtml(t.edit)}</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('${escapeAttr(app.id)}')">${escapeHtml(t.delete)}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // =====================================================================
+    // HTML5 Drag-and-Drop Reordering
+    // =====================================================================
+    function onDragStart(e) {
+      const card = e.currentTarget;
+      draggedAppId = card.dataset.id;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', draggedAppId);
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function onDrop(e) {
+      e.preventDefault();
+      const targetCard = e.currentTarget;
+      targetCard.classList.remove('drag-over');
+      const targetId = targetCard.dataset.id;
+      if (!draggedAppId || !targetId || draggedAppId === targetId) return;
+
+      const fromIdx = apps.findIndex(a => a.id === draggedAppId);
+      const toIdx = apps.findIndex(a => a.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = apps.splice(fromIdx, 1);
+      apps.splice(toIdx, 0, moved);
+      saveApps();
+      renderApps();
+      addAuditEntry('REORDER', `Reordered "${moved.name}" in workspace grid.`);
+    }
+
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      draggedAppId = null;
+    }
+
+    function togglePin(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      app.pinned = !app.pinned;
+      saveApps();
+      renderApps();
+      showToast(app.pinned ? `Pinned "${app.name}".` : `Unpinned "${app.name}".`);
+      addAuditEntry('EDIT', `${app.pinned ? 'Pinned' : 'Unpinned'} "${app.name}".`);
+    }
+
+    // =====================================================================
+    // Interactive App Launcher & Live Sandbox Modal
+    // =====================================================================
+    function openSandboxModal(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      activeSandboxApp = app;
+
+      const linked = linkedFiles[app.id];
+      document.getElementById('sandbox-title').textContent = `${app.name} (${app.version || 'v1.0.0'})`;
+      document.getElementById('sandbox-path').textContent = linked ? `Linked: ${linked.name}` : app.url;
+
+      const iframe = document.getElementById('sandbox-iframe');
+      if (linked && linked.content) {
+        iframe.src = 'about:blank';
+        iframe.srcdoc = linked.content;
+        document.getElementById('sandbox-placeholder').classList.add('hidden');
+        document.getElementById('sandbox-status').textContent = `Previewing linked file: ${linked.name}`;
+      } else {
+        document.getElementById('sandbox-status').textContent = 'Ready to launch or preview';
+        iframe.src = 'about:blank';
+        iframe.removeAttribute('srcdoc');
+        document.getElementById('sandbox-placeholder').classList.remove('hidden');
+      }
+
+      document.getElementById('sandbox-modal').classList.add('open');
+      addAuditEntry('LAUNCH', `Opened launcher & sandbox for "${app.name}" (${linked ? linked.name : app.url}).`);
+    }
+
+    function closeSandboxModal() {
+      document.getElementById('sandbox-modal').classList.remove('open');
+      const iframe = document.getElementById('sandbox-iframe');
+      iframe.src = 'about:blank';
+      iframe.removeAttribute('srcdoc');
+      activeSandboxApp = null;
+    }
+
+    function loadUrlIntoSandbox() {
+      if (!activeSandboxApp) return;
+      const iframe = document.getElementById('sandbox-iframe');
+      iframe.removeAttribute('srcdoc');
+      iframe.src = activeSandboxApp.url;
+      document.getElementById('sandbox-placeholder').classList.add('hidden');
+      document.getElementById('sandbox-status').textContent = `Loaded path: ${activeSandboxApp.url}`;
+      addAuditEntry('LAUNCH', `Loaded "${activeSandboxApp.name}" inside Sandbox iframe.`);
+    }
+
+    function loadLocalHtmlFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const iframe = document.getElementById('sandbox-iframe');
+        iframe.src = 'about:blank';
+        iframe.srcdoc = e.target.result;
+        document.getElementById('sandbox-placeholder').classList.add('hidden');
+        document.getElementById('sandbox-status').textContent = `Testing local file: ${file.name}`;
+        addAuditEntry('LAUNCH', `Loaded local HTML file "${file.name}" into Sandbox for "${activeSandboxApp ? activeSandboxApp.name : 'Preview'}".`);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openSandboxExternal() {
+      if (!activeSandboxApp) return;
+      const linked = linkedFiles[activeSandboxApp.id];
+      const targetUrl = (linked && linked.blobUrl) ? linked.blobUrl : activeSandboxApp.url;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      addAuditEntry('LAUNCH', `Launched "${activeSandboxApp.name}" in new browser tab.`);
+      showToast(`Launched "${activeSandboxApp.name}" in new tab.`);
+    }
+
+    // =====================================================================
+    // CRUD & 3-Check Gatekeeper Release Lock
+    // =====================================================================
+    function openAppModal(id = null) {
+      const form = document.getElementById('app-form');
+      form.reset();
+      const t = I18N[prefs.lang];
+
+      if (id) {
+        const app = apps.find(a => a.id === id);
+        if (!app) return;
+        document.getElementById('app-modal-title').textContent = t.modalEdit;
+        document.getElementById('form-app-id').value = app.id;
+        document.getElementById('form-name').value = app.name;
+        document.getElementById('form-version').value = app.version || 'v1.0.0';
+        document.getElementById('form-category').value = app.category;
+        document.getElementById('form-status').value = app.status;
+        document.getElementById('form-url').value = app.url;
+        document.getElementById('form-desc').value = app.description;
+        document.getElementById('form-tags').value = (app.tags || []).join(', ');
+      } else {
+        document.getElementById('app-modal-title').textContent = t.modalAdd;
+        document.getElementById('form-app-id').value = '';
+        document.getElementById('form-version').value = 'v1.0.0';
+        document.getElementById('form-status').value = 'In Progress';
+      }
+
+      document.getElementById('app-modal').classList.add('open');
+      document.getElementById('form-name').focus();
+    }
+
+    function closeAppModal() {
+      document.getElementById('app-modal').classList.remove('open');
+    }
+
+    function handleAppFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-app-id').value;
+      const data = {
+        name: document.getElementById('form-name').value.trim(),
+        version: document.getElementById('form-version').value.trim() || 'v1.0.0',
+        category: document.getElementById('form-category').value,
+        status: document.getElementById('form-status').value,
+        url: document.getElementById('form-url').value.trim(),
+        description: document.getElementById('form-desc').value.trim(),
+        tags: document.getElementById('form-tags').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      const existing = id ? apps.find(a => a.id === id) : null;
+      const transitioningToPublic = data.status === 'Public/Live' && (!existing || existing.status !== 'Public/Live');
+
+      if (transitioningToPublic) {
+        pendingGatekeeperAction = { id, data };
+        closeAppModal();
+        openGatekeeperModal(data.name);
+        return;
+      }
+
+      commitAppSave(id, data, false);
+    }
+
+    function commitAppSave(id, data, viaGatekeeper) {
+      if (id) {
+        const idx = apps.findIndex(a => a.id === id);
+        if (idx !== -1) {
+          apps[idx] = { ...apps[idx], ...data };
+          addAuditEntry(viaGatekeeper ? 'GATEKEEPER' : 'EDIT',
+            viaGatekeeper
+              ? `Approved 3-check Gatekeeper release for "${data.name}" (${data.version}) → Public/Live.`
+              : `Updated "${data.name}" (${data.version}, ${data.status}).`
+          );
+          showToast(`Updated "${data.name}".`);
+        }
+      } else {
+        const newApp = { id: 'app-' + Date.now(), ...data, pinned: false };
+        apps.push(newApp);
+        addAuditEntry(viaGatekeeper ? 'GATEKEEPER' : 'ADD',
+          viaGatekeeper
+            ? `Added "${data.name}" (${data.version}) with 3-check Gatekeeper approval → Public/Live.`
+            : `Added new app "${data.name}" (${data.category}, ${data.status}).`
+        );
+        showToast(`Added "${data.name}".`);
+      }
+
+      saveApps();
+      closeAppModal();
+      renderApps();
+    }
+
+    // Gatekeeper Modal Helpers
+    function openGatekeeperModal(appName) {
+      document.getElementById('gk-app-label').textContent = `Target: ${appName}`;
+      document.getElementById('gk-check-1').checked = false;
+      document.getElementById('gk-check-2').checked = false;
+      document.getElementById('gk-check-3').checked = false;
+      updateGatekeeperButton();
+      document.getElementById('gatekeeper-modal').classList.add('open');
+    }
+
+    function closeGatekeeperModal() {
+      document.getElementById('gatekeeper-modal').classList.remove('open');
+      pendingGatekeeperAction = null;
+    }
+
+    function updateGatekeeperButton() {
+      const ok =
+        document.getElementById('gk-check-1').checked &&
+        document.getElementById('gk-check-2').checked &&
+        document.getElementById('gk-check-3').checked;
+      const btn = document.getElementById('gk-confirm-btn');
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? '1' : '0.45';
+      btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+    }
+
+    function confirmGatekeeperRelease() {
+      if (!pendingGatekeeperAction) return;
+      const { id, data } = pendingGatekeeperAction;
+      pendingGatekeeperAction = null;
+      document.getElementById('gatekeeper-modal').classList.remove('open');
+      commitAppSave(id, data, true);
+    }
+
+    function confirmDelete(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      openInfoModal(
+        `Delete "${app.name}"?`,
+        'This removes the app card from your local browser registry. You can restore it via JSON import or Reset to Defaults.',
+        [
+          { label: 'Cancel', cls: 'btn-surface', onClick: closeInfoModal },
+          {
+            label: 'Delete',
+            cls: 'btn-danger',
+            onClick: () => {
+              apps = apps.filter(a => a.id !== id);
+              saveApps();
+              closeInfoModal();
+              renderApps();
+              addAuditEntry('DELETE', `Deleted "${app.name}" from workspace registry.`);
+              showToast(`Deleted "${app.name}".`);
+            }
+          }
+        ]
+      );
+    }
+
+    // =====================================================================
+    // Export / Import / Reset Workspace
+    // =====================================================================
+    function exportWorkspace() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        source: 'QUENNE APPS Master Command Dashboard',
+        register: { numberedApps: 192, publicBaseline: 177, asOf: '2026-12-30' },
+        apps,
+        auditLog
+      }, null, 2);
+
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quenne-master-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      addAuditEntry('EXPORT', `Exported workspace JSON (${apps.length} apps, ${auditLog.length} log entries).`);
+      showToast('Exported workspace JSON backup.');
+    }
+
+    function importWorkspace(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedApps = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.apps) ? parsed.apps : null);
+          if (!importedApps) throw new Error('Missing apps array');
+          apps = importedApps;
+          if (Array.isArray(parsed.auditLog)) auditLog = parsed.auditLog;
+          saveApps();
+          saveAudit();
+          renderApps();
+          addAuditEntry('IMPORT', `Imported workspace JSON from "${file.name}" (${apps.length} apps).`);
+          showToast(`Imported ${apps.length} apps.`);
+        } catch (err) {
+          showToast('Error: Invalid JSON workspace file.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      openInfoModal(
+        'Reset to Default 9 Apps?',
+        'This replaces your current app registry with the original 9 core QUENNE apps. Your Honest Audit Log will record this reset.',
+        [
+          { label: 'Cancel', cls: 'btn-surface', onClick: closeInfoModal },
+          {
+            label: 'Reset to Defaults',
+            cls: 'btn-gold',
+            onClick: () => {
+              apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+              saveApps();
+              closeInfoModal();
+              resetFilters();
+              addAuditEntry('SYSTEM', 'Workspace reset to default 9 core QUENNE apps.');
+              showToast('Reset to default 9 apps.');
+            }
+          }
+        ]
+      );
+    }
+
+    // =====================================================================
+    // Info Modal & Toast
+    // =====================================================================
+    function openInfoModal(title, body, buttons) {
+      document.getElementById('info-modal-title').textContent = title;
+      document.getElementById('info-modal-body').textContent = body;
+      const actions = document.getElementById('info-modal-actions');
+      actions.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = b.label;
+        btn.className = `btn ${b.cls}`;
+        btn.onclick = b.onClick;
+        actions.appendChild(btn);
+      });
+      document.getElementById('info-modal').classList.add('open');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('info-modal').classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    // =====================================================================
+    // Keyboard Shortcuts: '/' to focus search, 'Esc' to close modals/drawer
+    // =====================================================================
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        document.getElementById('search-input').focus();
+      } else if (e.key === 'Escape') {
+        closeAppModal();
+        closeGatekeeperModal();
+        closeSandboxModal();
+        closeInfoModal();
+        closeAuditDrawer();
+      }
+    });
+
+    // Boot
+    loadState();
+    applyLiteMode();
+    applyLanguage();
+    restoreLinkedFiles();
+  </script>
+</body>
+</html>
